@@ -3,10 +3,11 @@
 Use an iPad (or any device with a browser) as a STARS keyboard for CRC on Windows.
 
 ## Use it
-1. Download `STARS-Keyboard.exe` from the Releases page and run it. No Python needed.
-2. If the firewall asks, allow it on private networks.
-3. On the iPad, on the same network, open the link the app shows and enter the PIN.
-4. Keep your radar client in front.
+1. Download `STARS-Keyboard.zip` from the Releases page. No Python needed.
+2. Unzip it and run `STARS-Keyboard.exe`
+3. If the firewall asks, allow it on private networks.
+4. On the iPad, on the same network, open the link the app shows and enter the PIN.
+5. Keep your radar client in front.
 
 Windows may warn that the app is unsigned: **More info > Run anyway**.
 
