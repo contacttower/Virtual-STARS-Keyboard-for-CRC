@@ -14,12 +14,13 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install pyinstaller
-      - run: python -m PyInstaller --onefile --noconsole --name STARS-Keyboard stars_keyboard.pyw
+      - run: python -m PyInstaller --onedir --noconsole --noupx --name STARS-Keyboard stars_keyboard.pyw
+      - run: Compress-Archive -Path dist/STARS-Keyboard -DestinationPath STARS-Keyboard.zip
       - uses: actions/upload-artifact@v4
         with:
           name: STARS-Keyboard
-          path: dist/STARS-Keyboard.exe
+          path: STARS-Keyboard.zip
       - if: startsWith(github.ref, 'refs/tags/')
-        run: gh release upload $env:GITHUB_REF_NAME dist/STARS-Keyboard.exe --clobber
+        run: gh release upload $env:GITHUB_REF_NAME STARS-Keyboard.zip --clobber
         env:
           GH_TOKEN: ${{ github.token }}
