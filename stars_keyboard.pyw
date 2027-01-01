@@ -92,7 +92,7 @@ KEYMAP = {
     "MIN": "end",
     # Extras
     "BEACON": "f1",        # hold: beacon code readout
-    "PTT": "kp_pgdn",      # hold: keypad 3 / PgDn, shows in CRC as "Next"
+    "PTT": "rctrl",        # hold: Right Ctrl
 }
 for _c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789":
     KEYMAP[_c] = _c.lower()
@@ -1211,16 +1211,35 @@ def main():
 # ---------------------------------------------------------------------------
 SETTINGS_PATH = os.path.expanduser("~/.stars_keyboard_settings.json")
 PIN_PATH = os.path.expanduser("~/.stars_keyboard_pin")
-DEFAULTS = {"ptt_vk": 0x22, "ptt_ext": False, "ptt_label": "Num PgDn",
+DEFAULTS = {"v": 2, "ptt_vk": 0xA3, "ptt_ext": True, "ptt_label": "Right Ctrl",
             "app": "crc", "any_window": False, "port": DEFAULT_PORT, "max_hold": 60}
 PTT_ID = 200   # internal id for the user's chosen push to talk key
+KEYCODES.setdefault("rctrl", 201)
+WIN_VK["rctrl"] = (0xA3, True)
+PRETTY["rctrl"] = "Right Ctrl"
+
+CRC_KEYS = dict(KEYMAP)
+# Taken from vice's stars/commands.go. CORE, SIGN_ON and MODE have no key there.
+VICE_KEYS = dict(CRC_KEYS, **{
+    "CNTR": "ctrl+f2", "MAPS": "ctrl+f3", "WX": "ctrl+f4", "BRITE": "ctrl+f5",
+    "LDR": "ctrl+f6", "CHAR_SIZE": "ctrl+f7", "SHIFT": "ctrl+f8", "DCB": "ctrl+f9",
+    "RNG_RING": "ctrl+f10", "RANGE": "ctrl+f11", "PREF_SET": "ctrl+f12", "SITE": "ctrl+f13",
+    "INIT_CNTL": "f1", "TRK_RPOS": "f2", "TRK_SUSP": "f3", "TERM_CNTL": "f4",
+    "HND_OFF": "f5", "FLT_DATA": "f6", "MULTI_FUNC": "f7", "F8": "f8", "F9": "f9",
+    "F10": "f10", "CA": "f11", "F12": "f12", "F13": "f13", "TGT_GEN": "tab",
+    "F16": "shift+f4", "BEACON": "ctrl+f1",
+})
 
 
 def load_settings():
     s = dict(DEFAULTS)
     try:
         with open(SETTINGS_PATH) as f:
-            s.update({k: v for k, v in json.load(f).items() if k in DEFAULTS})
+            saved = json.load(f)
+        # Settings from the first version still hold the old default PTT.
+        if "v" not in saved and saved.get("ptt_vk") == 0x22 and not saved.get("ptt_ext"):
+            saved = {k: v for k, v in saved.items() if not k.startswith("ptt_")}
+        s.update({k: v for k, v in saved.items() if k in DEFAULTS})
     except (OSError, ValueError, AttributeError):
         pass
     return s
@@ -1228,6 +1247,7 @@ def load_settings():
 
 def apply_keys(s):
     global MAX_HOLD
+    KEYMAP.update(VICE_KEYS if s["app"].lower().startswith("vice") else CRC_KEYS)
     KEYCODES["ptt_custom"] = PTT_ID
     WIN_VK["ptt_custom"] = (int(s["ptt_vk"]), bool(s["ptt_ext"]))
     PRETTY["ptt_custom"] = s["ptt_label"]
